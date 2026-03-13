@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treinador de Exercícios Matemáticos</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #eef4ff, #dfefff);
+      color: #1f2937;
+    }
+
+    .card {
+      width: min(92vw, 520px);
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.12);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.8rem;
+      color: #1d4ed8;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: #6b7280;
+      font-size: 0.98rem;
+    }
+
+    .question-box {
+      background: #f8fbff;
+      border: 2px solid #dbeafe;
+      border-radius: 18px;
+      padding: 26px 18px;
+      margin-bottom: 22px;
+    }
+
+    .question {
+      font-size: 2rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      color: #111827;
+      word-break: break-word;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: #6b7280;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.15);
+    }
+
+    button {
+      border: none;
+      background: #2563eb;
+      color: white;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .message {
+      min-height: 26px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .success { color: #15803d; }
+    .error { color: #b91c1c; }
+
+    .last-question {
+      font-size: 0.9rem;
+      color: #374151;
+      margin-bottom: 10px;
+      min-height: 20px;
+    }
+
+    .tip-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      min-height: 48px;
+    }
+
+    .tip-title {
+      font-size: 0.88rem;
+      font-weight: bold;
+      color: #92400e;
+      margin-bottom: 4px;
+    }
+
+    .tip-text {
+      font-size: 0.92rem;
+      color: #78350f;
+      line-height: 1.4;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .stat {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #111827;
+    }
+
+    @media (max-width: 480px) {
+      .question { font-size: 1.6rem; }
+      .input-row { flex-direction: column; }
+      button { width: 100%; }
+      .tip-box { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Treinador de Matemática</h1>
+    <p class="subtitle">Resolva as contas e avance para o próximo desafio.</p>
+
+    <div class="question-box">
+      <div class="question" id="question">10 + 5 = ?</div>
+      <div class="hint">Use apenas números inteiros positivos.</div>
+    </div>
+
+    <div class="input-row">
+      <input type="number" id="answer" min="0" step="1" placeholder="Digite sua resposta" />
+      <button id="checkBtn">Responder</button>
+    </div>
+
+    <div class="message" id="message"></div>
+    <div class="last-question" id="lastQuestion"></div>
+
+    <div class="tip-box">
+      <div class="tip-title">Dica mental</div>
+      <div class="tip-text" id="tipText">Quando você errar uma conta, uma dica aparecerá aqui para ajudar no cálculo mental.</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Acertos</div>
+        <div class="stat-value" id="score">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Tentativas</div>
+        <div class="stat-value" id="attempts">0</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questionEl = document.getElementById('question');
+    const answerEl = document.getElementById('answer');
+    const messageEl = document.getElementById('message');
+    const lastQuestionEl = document.getElementById('lastQuestion');
+    const tipTextEl = document.getElementById('tipText');
+    const scoreEl = document.getElementById('score');
+    const attemptsEl = document.getElementById('attempts');
+    const checkBtn = document.getElementById('checkBtn');
+
+    let correctAnswer = 0;
+    let currentQuestion = null;
+    let score = 0;
+    let attempts = 0;
+    let questionCounter = 0;
+    const retryQueue = [];
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function buildQuestionFromOperation(op) {
+      let a, b, text, tip;
+
+      switch (op) {
+        case '+':
+          a = randomInt(1, 99);
+          b = randomInt(1, 99);
+          return {
+            type: op,
+            a,
+            b,
+            answer: a + b,
+            text: `${a} + ${b} = ?`,
+            tip: `Some dezenas e unidades separadamente. Ex.: ${a} + ${b} pode ser quebrado em partes menores.`
+          };
+
+        case '-':
+          a = randomInt(1, 99);
+          b = randomInt(1, a);
+          return {
+            type: op,
+            a,
+            b,
+            answer: a - b,
+            text: `${a} - ${b} = ?`,
+            tip: `Pense em quanto falta para ir de ${b} até ${a}. Às vezes é mais fácil completar do que subtrair direto.`
+          };
+
+        case '×':
+          a = randomInt(1, 12);
+          b = randomInt(1, 12);
+          return {
+            type: op,
+            a,
+            b,
+            answer: a * b,
+            text: `${a} × ${b} = ?`,
+            tip: `Use decomposição. Ex.: ${a} × ${b} pode virar somas repetidas ou ${a} × (${b - 1}) + ${a}.`
+          };
+
+        case '÷':
+          b = randomInt(1, 12);
+          const quotient = randomInt(1, 12);
+          a = b * quotient;
+          return {
+            type: op,
+            a,
+            b,
+            answer: quotient,
+            text: `${a} ÷ ${b} = ?`,
+            tip: `Pergunte: que número vezes ${b} resulta em ${a}? Divisão é o caminho inverso da multiplicação.`
+          };
+
+        case '%':
+          const percent = [10, 20, 25, 50, 75][randomInt(0, 4)];
+          const baseMultiplier = randomInt(1, 12);
+
+          if (percent === 25) {
+            b = 4 * baseMultiplier;
+            tip = `25% é a mesma coisa que 1/4. Então basta dividir ${b} por 4.`;
+          } else if (percent === 50) {
+            b = 2 * baseMultiplier;
+            tip = `50% é a metade. Então basta dividir ${b} por 2.`;
+          } else if (percent === 75) {
+            b = 4 * baseMultiplier;
+            tip = `75% é 3/4. Pegue ${b}, divida por 4 e multiplique por 3.`;
+          } else if (percent === 10) {
+            b = 10 * baseMultiplier;
+            tip = `10% é só dividir por 10. Em ${b}, basta mover mentalmente uma casa.`;
+          } else {
+            b = 5 * baseMultiplier;
+            tip = `20% é a mesma coisa que 1/5. Então divida ${b} por 5.`;
+          }
+
+          a = percent;
+          return {
+            type: op,
+            a,
+            b,
+            answer: (a * b) / 100,
+            text: `${a}% de ${b} = ?`,
+            tip
+          };
+      }
+    }
+
+    function createRandomQuestion() {
+      const operations = ['+', '-', '×', '÷', '%'];
+      const op = operations[randomInt(0, operations.length - 1)];
+      return buildQuestionFromOperation(op);
+    }
+
+    function cloneQuestionForRetry(question) {
+      return {
+        ...question,
+        retry: true,
+        scheduledFor: questionCounter + 3
+      };
+    }
+
+    function getNextQuestion() {
+      questionCounter++;
+
+      const retryIndex = retryQueue.findIndex(item => item.scheduledFor <= questionCounter);
+      if (retryIndex >= 0) {
+        return retryQueue.splice(retryIndex, 1)[0];
+      }
+
+      return createRandomQuestion();
+    }
+
+    function renderQuestion(question) {
+      currentQuestion = question;
+      correctAnswer = question.answer;
+      questionEl.textContent = question.text;
+      answerEl.value = '';
+      answerEl.focus();
+    }
+
+    function generateOperation() {
+      renderQuestion(getNextQuestion());
+    }
+
+    function showMessage(text, type) {
+      messageEl.textContent = text;
+      messageEl.className = `message ${type}`;
+    }
+
+    function updateStats() {
+      scoreEl.textContent = score;
+      attemptsEl.textContent = attempts;
+    }
+
+    function showTip(text) {
+      tipTextEl.textContent = text;
+    }
+
+    function enqueueRetry(question) {
+      const alreadyQueued = retryQueue.some(item => item.text === question.text);
+      if (!alreadyQueued) {
+        retryQueue.push(cloneQuestionForRetry(question));
+      }
+    }
+
+    function checkAnswer() {
+      const userValue = answerEl.value.trim();
+
+      if (userValue === '') {
+        showMessage('Digite um valor para responder.', 'error');
+        answerEl.focus();
+        return;
+      }
+
+      const userAnswer = Number(userValue);
+      attempts++;
+
+      if (userAnswer === correctAnswer) {
+        score++;
+        updateStats();
+
+        const solved = currentQuestion.text.replace('= ?', `= ${correctAnswer}`);
+        lastQuestionEl.textContent = `Última conta: ${solved}`;
+
+        if (currentQuestion.retry) {
+          showMessage('Correto! Você acertou uma conta que voltou para revisão.', 'success');
+        } else {
+          showMessage('Correto! Nova conta gerada.', 'success');
+        }
+
+        showTip('Boa! Continue tentando resolver mentalmente antes de digitar a resposta.');
+        generateOperation();
+      } else {
+        updateStats();
+        enqueueRetry(currentQuestion);
+        showMessage('Resposta incorreta. Essa conta voltará depois de algumas rodadas.', 'error');
+        showTip(currentQuestion.tip);
+        answerEl.select();
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+
+    answerEl.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        checkAnswer();
+      }
+    });
+
+    generateOperation();
+    updateStats();
+  </script>
+</body>
+</html>
